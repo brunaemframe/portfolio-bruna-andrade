@@ -877,6 +877,8 @@
       .join("");
 
     modal.dataset.open = "true";
+    const modalBody = modal.querySelector(".media-modal__body");
+    if (modalBody) modalBody.scrollTop = 0;
     document.body.style.overflow = "hidden";
     if (activeLenis) activeLenis.stop();
     document.querySelectorAll("video.preview-video").forEach((v) => v.pause());
