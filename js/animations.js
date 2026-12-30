@@ -29,13 +29,17 @@
     return match ? `assets/previews/${match[1]}` : url;
   }
 
+  const IS_COMPACT_DEVICE =
+    window.matchMedia &&
+    window.matchMedia("(max-width: 768px), (hover: none), (pointer: coarse)").matches;
+
   function videoMarkup(className, url, eager) {
     const preview = safeMediaUrl(previewFromVideo(url));
     const poster = safeMediaUrl(posterFromVideo(url));
     if (!preview) return "";
 
     if (eager) {
-      return `<video class="${className} preview-video" src="${preview}" data-src="${preview}" poster="${poster}" muted loop autoplay playsinline webkit-playsinline preload="auto" aria-hidden="true"></video>`;
+      return `<video class="${className} preview-video" src="${preview}" data-src="${preview}" poster="${poster}" muted loop autoplay playsinline webkit-playsinline preload="metadata" aria-hidden="true"></video>`;
     }
     return `<video class="${className} preview-video" data-src="${preview}" poster="${poster}" muted loop playsinline webkit-playsinline preload="none" aria-hidden="true"></video>`;
   }
@@ -44,13 +48,14 @@
     const container = document.getElementById("reels-fan");
     if (!container) return;
 
+    const eagerLimit = IS_COMPACT_DEVICE ? 3 : 7;
     const buildCards = (isClone) =>
       data.heroReels
         .map(
           (reel, idx) => `
         <button type="button" class="reel-card" data-cursor="play" data-modal-type="reel" data-id="${reel.id}" ${isClone ? 'tabindex="-1" aria-hidden="true"' : `aria-label="Assistir ${reel.title}"`}>
           <div class="reel-card__bg">
-            ${videoMarkup("reel-card__video", reel.videoUrl, !isClone && idx < 7)}
+            ${videoMarkup("reel-card__video", reel.videoUrl, !isClone && idx < eagerLimit)}
             <div class="reel-card__scrim"></div>
           </div>
           <span class="reel-card__hover-pill" aria-hidden="true">
@@ -574,6 +579,25 @@
         v.play().catch(() => {});
       }
 
+      function syncTunnelVideos(progress) {
+        const allVideos = Array.from(tunnelStage.querySelectorAll("video"));
+        if (!IS_COMPACT_DEVICE) {
+          allVideos.forEach((v, idx) => {
+            if (progress > 0.2 || idx < 10) hydrateVideo(v);
+          });
+          return;
+        }
+        // No mobile: mantém ativos os 6 vídeos da onda atual para fluidez 60fps
+        const focusIdx = Math.round(progress * (allVideos.length - 1));
+        allVideos.forEach((v, idx) => {
+          if (Math.abs(idx - focusIdx) <= 3) {
+            hydrateVideo(v);
+          } else {
+            v.pause();
+          }
+        });
+      }
+
       if (tunnelStage && tunnelReels.length) {
         // Rotas balanceadas cobrindo toda a largura (lado esquerdo, centro e lado direito)
         const lanes = [
@@ -603,21 +627,9 @@
             pin: true,
             scrub: 0.65,
             anticipatePin: 1,
-            onEnter: () => {
-              tunnelStage.querySelectorAll("video").forEach((v, idx) => {
-                if (idx < 10) hydrateVideo(v);
-              });
-            },
-            onEnterBack: () => {
-              tunnelStage.querySelectorAll("video").forEach(hydrateVideo);
-            },
-            onUpdate: (self) => {
-              if (self.progress > 0.25) {
-                tunnelStage.querySelectorAll("video").forEach((v, idx) => {
-                  if (idx >= 10) hydrateVideo(v);
-                });
-              }
-            },
+            onEnter: () => syncTunnelVideos(0),
+            onEnterBack: () => syncTunnelVideos(1),
+            onUpdate: (self) => syncTunnelVideos(self.progress),
             onLeave: () => {
               tunnelStage.querySelectorAll("video").forEach((v) => v.pause());
             },
@@ -879,18 +891,15 @@
     modal.dataset.open = "false";
     document.body.style.overflow = "";
     if (activeLenis) activeLenis.start();
-    document.querySelectorAll("video.preview-video").forEach((v) => {
-      const rect = v.getBoundingClientRect();
-      if (rect.bottom > 0 && rect.top < window.innerHeight && rect.right > 0 && rect.left < window.innerWidth) {
-        v.play().catch(() => {});
-      }
-    });
+    syncVisiblePlayback();
   }
 
   /* ------------------------------------------------------------------------
-     5B. CARREGAMENTO SOB DEMANDA E AUTO-PLAY FLUIDO EM TODOS OS VÍDEOS (~220KB)
+     5B. CARREGAMENTO SOB DEMANDA E CONTROLE DE CONCORRÊNCIA DE VÍDEOS HD
      ------------------------------------------------------------------------ */
   const previewVideos = document.querySelectorAll("video.preview-video");
+  const MAX_CONCURRENT_VIDEOS = IS_COMPACT_DEVICE ? 4 : 8;
+  const visiblePreviewSet = new Set();
 
   function activatePreviewVideo(vid) {
     vid.muted = true;
@@ -899,6 +908,32 @@
       vid.preload = "auto";
     }
     vid.play().catch(() => {});
+  }
+
+  function syncVisiblePlayback() {
+    if (!visiblePreviewSet.size) return;
+    if (modal && modal.dataset.open === "true") return;
+
+    const cx = window.innerWidth * 0.5;
+    const cy = window.innerHeight * 0.5;
+
+    const ranked = Array.from(visiblePreviewSet)
+      .map((vid) => {
+        const r = vid.getBoundingClientRect();
+        const vx = r.left + r.width * 0.5;
+        const vy = r.top + r.height * 0.5;
+        const dist = Math.hypot(vx - cx, vy - cy);
+        return { vid, dist };
+      })
+      .sort((a, b) => a.dist - b.dist);
+
+    ranked.forEach((item, index) => {
+      if (index < MAX_CONCURRENT_VIDEOS) {
+        activatePreviewVideo(item.vid);
+      } else {
+        item.vid.pause();
+      }
+    });
   }
 
   previewVideos.forEach((v) => {
@@ -924,12 +959,12 @@
           const vid = entry.target;
           if (!vid.getAttribute("src") && vid.dataset.src) {
             vid.src = vid.dataset.src;
-            vid.preload = "auto";
+            vid.preload = "metadata";
           }
           preloadObserver.unobserve(vid);
         });
       },
-      { rootMargin: "260px 220px" }
+      { rootMargin: IS_COMPACT_DEVICE ? "90px 120px" : "240px 200px" }
     );
 
     const playObserver = new IntersectionObserver(
@@ -937,13 +972,15 @@
         entries.forEach((entry) => {
           const vid = entry.target;
           if (entry.isIntersecting) {
-            activatePreviewVideo(vid);
+            visiblePreviewSet.add(vid);
           } else {
+            visiblePreviewSet.delete(vid);
             vid.pause();
           }
         });
+        syncVisiblePlayback();
       },
-      { threshold: 0.02, rootMargin: "80px 160px" }
+      { threshold: 0.05, rootMargin: IS_COMPACT_DEVICE ? "20px 80px" : "80px 160px" }
     );
 
     previewVideos.forEach((v) => {
@@ -951,7 +988,9 @@
       playObserver.observe(v);
     });
   } else {
-    previewVideos.forEach(activatePreviewVideo);
+    previewVideos.forEach((v, idx) => {
+      if (idx < MAX_CONCURRENT_VIDEOS) activatePreviewVideo(v);
+    });
   }
 
   document.addEventListener("click", function (e) {
