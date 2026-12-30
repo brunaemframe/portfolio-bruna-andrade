@@ -1,0 +1,16 @@
+# Arquivos locais de preview e rascunhos
+server.ps1
+abrir-preview.bat
+portfolio-preview.html
+WhatsApp Image 2026-12-29 at 09.18.26.jpeg
+
+# Prints de métricas não exibidos no site
+assets/métricas (1).jpeg
+assets/métricas (2).jpeg
+
+# Sistema e editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

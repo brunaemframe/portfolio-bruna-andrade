@@ -1,0 +1,61 @@
+/* ==========================================================================
+   DESIGN TOKENS — Bruna | Jornalista & Filmmaker Mobile
+   Inspirado na estética editorial escura, alto contraste e calor analógico.
+   ========================================================================== */
+
+:root {
+  /* Paleta Principal */
+  --bg-primary: #0c0c0c;
+  --bg-elevated: #15130f;
+  --bg-elevated-glass: rgba(21, 19, 15, 0.84);
+  --bg-input: #100e0c;
+
+  /* Superfícies Claras (Inversão Editorial) */
+  --bg-light: #f0eadc;
+  --bg-light-alt: #ded8ca;
+
+  /* Destaque Cinematográfico (Terracota / Cobre) */
+  --accent: #c65529;
+  --accent-hover: #da6436;
+  --accent-soft: rgba(198, 85, 41, 0.16);
+
+  /* Acento Secundário (Oliva / Bronze da paleta da foto) */
+  --olive: #4a4d38;
+
+  /* Textos */
+  --text-primary: #f0eadc;
+  --text-secondary: #8a8175;
+  --text-muted: #6b6157;
+  --text-on-light: #0c0c0c;
+  --text-secondary-on-light: #6d6459;
+
+  /* Bordas & Linhas */
+  --border-default: #322b26;
+  --border-lift: #6b6157;
+  --border-on-light: #c3bdb0;
+
+  /* Tipografia */
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-editorial: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Raios */
+  --radius-sm: 5px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+  --radius-full: 50%;
+
+  /* Curvas & Durações de Movimento */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-hover: 150ms;
+  --dur-base: 400ms;
+  --dur-reveal: 700ms;
+
+  /* Layout */
+  --header-height: 72px;
+  --container-max: 1320px;
+  --gutter: clamp(20px, 4vw, 56px);
+}

@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bruna Andrade — Jornalista, Apresentadora &amp; Filmmaker Mobile</title>
+  <meta
+    name="description"
+    content="Portfólio profissional de Bruna Andrade: jornalismo, reportagem e apresentação em TV, produção audiovisual, edição de vídeos e projetos no Feed Roraima."
+  />
+
+  <!-- Fontes Editoriais (Plus Jakarta Sans + Instrument Serif Italic + JetBrains Mono) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Campo de partículas 3D ligado ao scroll + textura de grão de filme -->
+  <canvas id="particle-field" class="particle-field" aria-hidden="true"></canvas>
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- Cursor customizado com mix-blend-mode -->
+  <div id="cursor-dot" class="cursor-dot" aria-hidden="true">
+    <span class="cursor-dot__label">VER</span>
+  </div>
+
+  <!-- Header Inteligente -->
+  <header id="site-header" class="site-header" data-scrolled="false" data-hidden="false">
+    <div class="site-header__inner">
+      <a href="#inicio" class="brand-mark" aria-label="Bruna Andrade — Início">
+        <svg class="brand-mark__aperture" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="9.5" />
+          <circle cx="12" cy="12" r="3" fill="currentColor" />
+          <path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4" />
+        </svg>
+        <span>BRUNA ANDRADE<span style="color: var(--accent);">.</span></span>
+      </a>
+
+      <div class="header-status">
+        <span class="rec-dot" aria-hidden="true"></span>
+        <span>JORNALISMO · TV · MOBILE FILMMAKING · RORAIMA</span>
+      </div>
+
+      <div class="header-actions">
+        <a href="#contato" class="pill-btn pill-btn--primary header-cta">Falar comigo →</a>
+        <button
+          id="menu-trigger"
+          class="menu-trigger"
+          type="button"
+          aria-label="Abrir menu de navegação"
+          aria-expanded="false"
+          aria-controls="nav-drawer"
+        >
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Menu Drawer em Tela Cheia -->
+  <nav id="nav-drawer" class="nav-drawer" data-open="false" aria-label="Menu principal">
+    <ul class="nav-drawer__list">
+      <li class="nav-drawer__item">
+        <a href="#inicio" class="nav-drawer__link is-active">
+          <span class="nav-drawer__num">01</span>Início
+        </a>
+      </li>
+      <li class="nav-drawer__item">
+        <a href="#sobre" class="nav-drawer__link">
+          <span class="nav-drawer__num">02</span>Sobre Mim
+        </a>
+      </li>
+      <li class="nav-drawer__item">
+        <a href="#reportagem" class="nav-drawer__link">
+          <span class="nav-drawer__num">03</span>Reportagem &amp; TV
+        </a>
+      </li>
+      <li class="nav-drawer__item">
+        <a href="#audiovisual" class="nav-drawer__link">
+          <span class="nav-drawer__num">04</span>Audiovisual &amp; Edição
+        </a>
+      </li>
+      <li class="nav-drawer__item">
+        <a href="#feed-roraima" class="nav-drawer__link">
+          <span class="nav-drawer__num">05</span>Feed Roraima
+        </a>
+      </li>
+      <li class="nav-drawer__item">
+        <a href="#contato" class="nav-drawer__link">
+          <span class="nav-drawer__num">06</span>Contato
+        </a>
+      </li>
+    </ul>
+
+    <div class="nav-drawer__footer">
+      <p class="nav-drawer__tagline">
+        Jornalismo com verdade de rua. Estética pensada para prender na tela.
+      </p>
+      <a href="#contato" class="pill-btn pill-btn--primary nav-drawer__cta">
+        Iniciar um projeto →
+      </a>
+    </div>
+  </nav>
+
+  <main>
+    <!-- ====================================================================
+         01. APRESENTAÇÃO PROFISSIONAL & FOTO (HERO + REELS HORIZONTAIS)
+         ==================================================================== -->
+    <section id="inicio" class="hero">
+      <div class="container">
+        <div class="hero__grid">
+          <div>
+            <div class="hero__eyebrow hero-animate">
+              <span class="mono-kicker">
+                <span class="rec-dot" aria-hidden="true"></span>
+                01 · JORNALISTA &amp; FILMMAKER MOBILE
+              </span>
+            </div>
+
+            <h1 class="display-title hero__title hero-animate">
+              <span class="split-line">Ideias que</span>
+              <span class="split-line">
+                <span class="editorial-italic">viram</span>
+                <span class="text-accent">imagem.</span>
+              </span>
+            </h1>
+
+            <p class="hero__subtitle hero-animate">
+              <strong>Jornalista e filmmaker mobile.</strong> Transformo histórias em narrativas audiovisuais que aproximam pessoas.
+            </p>
+
+            <div class="hero__actions hero-animate">
+              <a href="#reportagem" class="pill-btn pill-btn--primary">
+                Ver trabalhos e reels →
+              </a>
+              <a href="#sobre" class="pill-btn pill-btn--outline">
+                Conheça minha trajetória
+              </a>
+            </div>
+
+            <div class="hero__meta-row hero-animate">
+              <div class="hero__meta-item">
+                <span class="hero__meta-label">ATUAÇÃO</span>
+                <span class="hero__meta-value">TV · Reportagem · Mobile</span>
+              </div>
+              <div class="hero__meta-item">
+                <span class="hero__meta-label">PROJETO EDITORIAL</span>
+                <span class="hero__meta-value">Feed Roraima</span>
+              </div>
+              <div class="hero__meta-item">
+                <span class="hero__meta-label">BASE</span>
+                <span class="hero__meta-value">Boa Vista · RR</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Retrato Editorial com HUD de Câmera -->
+          <div class="hero__visual hero-animate">
+            <div class="portrait-frame">
+              <img
+                src="assets/bruna-portrait.jpeg"
+                alt="Bruna Andrade — Jornalista e Filmmaker Mobile segurando smartphone"
+              />
+              <div class="portrait-frame__scrim"></div>
+              <div class="portrait-frame__hud">
+                <div class="hud-top">
+                  <span class="hud-badge">
+                    <span class="rec-dot" aria-hidden="true"></span>
+                    4K · 60FPS
+                  </span>
+                  <span class="hud-badge">MOBILE RIG</span>
+                </div>
+                <div class="hud-bottom">
+                  <div class="hud-caption">
+                    <strong>Bruna Andrade</strong>
+                    <span>REPÓRTER · APRESENTADORA · FILMMAKER</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Faixa 9:16 em fileira única com movimento horizontal contínuo -->
+        <div class="hero__strip hero-animate">
+          <div class="hero__strip-head">
+            <span class="mono-kicker mono-kicker--muted">
+              CLIPES EM DESTAQUE<span class="mobile-hide"> · FORMATO ORIGINAL 9:16</span>
+            </span>
+            <span class="mono-kicker">CLIQUE PARA ASSISTIR</span>
+          </div>
+          <div class="reels-fan-wrap">
+            <div id="reels-fan" class="reels-fan"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         02. SOBRE MIM (Inversão de Contraste Creme + Chips de Competências)
+         ==================================================================== -->
+    <section id="sobre" class="sobre-section">
+      <div class="container">
+        <div id="sobre-card" class="cream-card">
+          <div class="cream-card__grid">
+            <div class="sobre__quote-col">
+              <span class="mono-kicker">02 · SOBRE MIM</span>
+              <h2 class="display-title sobre__headline">
+                Comunicar é<br />
+                <span class="editorial-italic">dar forma</span> às<br />
+                <span class="sobre__headline-focus">histórias.</span>
+              </h2>
+              <div class="sobre__mini-portrait">
+                <img
+                  src="assets/bruna-portrait.jpeg"
+                  alt="Foto de perfil de Bruna Andrade"
+                />
+                <div>
+                  <strong>Bruna Andrade</strong>
+                  <span>Jornalista · Apresentadora · Filmmaker Mobile</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="sobre__bio sobre__bio--clean">
+              <p>
+                Sou jornalista e filmmaker mobile, com experiência em reportagem, apresentação, assessoria e criação de conteúdos audiovisuais.
+              </p>
+              <p>
+                Gosto de acompanhar histórias de perto, encontrar o melhor jeito de contá-las e transformar ideias em vídeos com intenção, ritmo e identidade.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Banda de papéis flutuantes (Padrão Funcoes da referência) -->
+      <div class="funcoes-band container">
+        <div class="funcoes-band__header">
+          <span class="mono-kicker">DO ROTEIRO À ENTREGA FINAL</span>
+          <h2 class="display-title funcoes-band__title">
+            Cada vídeo reúne <span class="editorial-italic">múltiplos olhares</span> em uma só direção.
+          </h2>
+        </div>
+
+        <div class="funcoes-stage">
+          <div class="funcoes-watermark" aria-hidden="true">Narrativa</div>
+          <div class="floating-chips">
+            <span class="role-chip" style="--tx: -12px; --ty: -18px; --rot: -4deg;">Repórter</span>
+            <span class="role-chip role-chip--accent" style="--tx: 6px; --ty: 8px; --rot: 2deg;">Filmmaker Mobile</span>
+            <span class="role-chip" style="--tx: 14px; --ty: -22px; --rot: 5deg;">Apresentadora de TV</span>
+            <span class="role-chip" style="--tx: -18px; --ty: 16px; --rot: -3deg;">Roteirista</span>
+            <span class="role-chip" style="--tx: 8px; --ty: -8px; --rot: 4deg;">Editora de Vídeo</span>
+            <span class="role-chip" style="--tx: -6px; --ty: 22px; --rot: -5deg;">Direção de Cena</span>
+            <span class="role-chip" style="--tx: 18px; --ty: 14px; --rot: 3deg;">Captação 4K</span>
+            <span class="role-chip" style="--tx: -10px; --ty: -6px; --rot: -2deg;">Feed Roraima</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         03. REPORTAGEM & APRESENTAÇÃO EM TV (Sticky Stacking Cards)
+         ==================================================================== -->
+    <section id="reportagem" class="reportagem-section">
+      <div class="container">
+        <div class="section-head">
+          <span class="mono-kicker">03 · TRABALHOS EM REPORTAGEM E APRESENTAÇÃO</span>
+          <h2 class="display-title section-head__title">
+            Experiência em redação, <span class="editorial-italic">gravações externas</span> e estúdio.
+          </h2>
+        </div>
+
+        <div id="reportagem-stack" class="stack-cards"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         04. PRODUÇÃO AUDIOVISUAL & EDIÇÃO (Túnel 3D + Marketing Político)
+         ==================================================================== -->
+    <section id="audiovisual" class="audiovisual-section">
+      <div class="container">
+        <div class="section-head">
+          <span class="mono-kicker">04 · PRODUÇÃO AUDIOVISUAL E EDIÇÃO DE VÍDEOS</span>
+          <h2 class="display-title section-head__title">
+            Produções pensadas para prender nos <span class="editorial-italic">3 primeiros segundos</span> e entregar resultado profissional.
+          </h2>
+        </div>
+
+        <!-- Túnel 3D de Vídeos 9:16 (Padrão VideoTunnel com Pin no Scroll) -->
+        <div id="tunnel-stage" class="tunnel-stage">
+          <div class="tunnel-center">
+            <div class="tunnel-watermark" aria-hidden="true">Já no ar.</div>
+            <p class="tunnel-caption">
+              Trechos de projetos em reportagem, apresentação, mobile filmmaking e campanhas.
+            </p>
+          </div>
+          <div id="tunnel-fly-grid" class="tunnel-fly-space"></div>
+        </div>
+
+        <!-- Galeria 9:16 — Marketing Político (01 a 08) -->
+        <div class="campaign-block">
+          <div class="campaign-block__head">
+            <div>
+              <h3 class="display-title campaign-block__title">
+                MARKETING <span class="editorial-italic" style="color: var(--accent);">POLÍTICO</span>
+              </h3>
+            </div>
+            <span class="mono-kicker mono-kicker--muted">8 PRODUÇÕES · CLIQUE PARA ASSISTIR</span>
+          </div>
+          <div id="campaign-grid" class="campaign-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Marquee Editorial Duplo (Sólido + Outlined Italic) -->
+    <div class="marquee-band" aria-hidden="true">
+      <div class="marquee-track">
+        <div class="marquee-group">
+          <span class="marquee-word">REPORTAGEM</span>
+          <span class="marquee-sep">✦</span>
+          <span class="marquee-word marquee-word--outline">Apresentação em TV</span>
+          <span class="marquee-sep">✦</span>
+          <span class="marquee-word">FILMMAKER MOBILE</span>
+          <span class="marquee-sep">✦</span>
+          <span class="marquee-word marquee-word--outline">Edição &amp; Ritmo</span>
+          <span class="marquee-sep">✦</span>
+          <span class="marquee-word">FEED RORAIMA</span>
+          <span class="marquee-sep">✦</span>
+        </div>
+        <div class="marquee-group">
+          <span class="marquee-word">REPORTAGEM</span>
+          <span class="marquee-sep">✦</span>
+          <span class="marquee-word marquee-word--outline">Apresentação em TV</span>
+          <span class="marquee-sep">✦</span>
+          <span class="marquee-word">FILMMAKER MOBILE</span>
+          <span class="marquee-sep">✦</span>
+          <span class="marquee-word marquee-word--outline">Edição &amp; Ritmo</span>
+          <span class="marquee-sep">✦</span>
+          <span class="marquee-word">FEED RORAIMA</span>
+          <span class="marquee-sep">✦</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         05. PROJETOS DO FEED RORAIMA (Case em Destaque + Lista + Divisão)
+         ==================================================================== -->
+    <section id="feed-roraima" class="feed-section">
+      <div class="container">
+        <div class="section-head">
+          <span class="mono-kicker">05 · PROJETOS DO FEED RORAIMA</span>
+          <h2 class="display-title section-head__title">
+            FEED RORAIMA - <span class="editorial-italic" style="color: var(--accent);">PORTAL DE NOTÍCIAS</span>
+          </h2>
+          <p class="section-head__desc">
+            Informação em movimento, com alcance e identidade no Feed Roraima.
+          </p>
+        </div>
+
+        <!-- Case Destaque Feed Roraima -->
+        <article class="featured-case">
+          <div class="featured-case__grid">
+            <div>
+              <span class="mono-kicker">DESTAQUE EDITORIAL · FEED RORAIMA</span>
+              <h3 class="display-title featured-case__title">
+                Notícias que conectam Roraima ao Brasil e ao mundo.
+              </h3>
+              <p class="featured-case__desc">
+                Com uma linguagem acessível e compromisso com a informação.
+              </p>
+
+              <div class="metrics-row">
+                <div>
+                  <div class="metric-item__val" data-count-to="4.87" data-decimals="2" data-suffix="M">4.87M</div>
+                  <span class="metric-item__label">VISUALIZAÇÕES EM 30 DIAS (+535,6%)</span>
+                </div>
+                <div>
+                  <div class="metric-item__val" data-count-to="786" data-suffix="K">786K</div>
+                  <span class="metric-item__label">VISUALIZADORES ÚNICOS (+237,7%)</span>
+                </div>
+                <div>
+                  <div class="metric-item__val" data-count-to="335" data-suffix="+">335+</div>
+                  <span class="metric-item__label">POSTS · 3,2M POSTS + 1,7M REELS</span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <button
+                type="button"
+                class="featured-case__phone"
+                style="display: block;"
+                data-cursor="play"
+                data-modal-type="feed"
+                data-id="fr-story-2"
+                aria-label="Visualizar story do Feed Roraima"
+              >
+                <div class="phone-screen">
+                  <video
+                    class="phone-screen__video preview-video"
+                    data-src="assets/STORY%20-%20FEED%20RORAIMA%20(1).mp4"
+                    muted
+                    loop
+                    playsinline
+                    preload="none"
+                    aria-hidden="true"
+                  ></video>
+                  <div class="phone-screen__notch"></div>
+                </div>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Showcase Visual Feed Roraima: 3 Stories (9:16) + 3 Posts de Feed (4:5) -->
+        <div id="feed-roraima-showcase" class="feed-showcase"></div>
+
+        <!-- Métricas Reais Feed Roraima (Insights 1 a 4) -->
+        <div class="metrics-showcase-block">
+          <div class="campaign-block__head">
+            <div>
+              <span class="mono-kicker">RESULTADOS COMPROVADOS · INSIGHTS OFICIAIS</span>
+              <h3 class="display-title campaign-block__title">
+                Quase <span class="editorial-italic" style="color: var(--accent);">5 milhões</span> de visualizações em 30 dias.
+              </h3>
+            </div>
+            <span class="mono-kicker mono-kicker--muted">CLIQUE NOS PRINTS PARA AMPLIAR</span>
+          </div>
+          <div id="feed-metrics-grid" class="metrics-gallery"></div>
+        </div>
+
+        <!-- Lista de Projetos Feed Roraima -->
+        <div id="feed-cases-list" class="cases-list"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         06. CONTATO PROFISSIONAL
+         ==================================================================== -->
+    <section id="contato" class="contact-section">
+      <div class="container">
+        <div class="contact-hero">
+          <span class="mono-kicker">06 · CONTATO PROFISSIONAL</span>
+          <h2 class="display-title contact-hero__title">
+            Vamos tirar sua próxima <span class="editorial-italic" style="color: var(--accent);">história</span> do papel.
+          </h2>
+        </div>
+
+        <div class="contact-direct">
+          <div class="contact-channels contact-channels--grid">
+            <button type="button" class="channel-card" data-copy="brunaemframe@gmail.com">
+              <div>
+                <span class="channel-card__label">E-MAIL PROFISSIONAL</span>
+                <span class="channel-card__val">brunaemframe@gmail.com</span>
+              </div>
+              <span class="channel-card__action">COPIAR</span>
+            </button>
+
+            <a href="https://www.instagram.com/brunaemframe" target="_blank" rel="noopener noreferrer" class="channel-card">
+              <div>
+                <span class="channel-card__label">INSTAGRAM</span>
+                <span class="channel-card__val">@brunaemframe</span>
+              </div>
+              <span class="channel-card__action">ABRIR ↗</span>
+            </a>
+
+            <a href="https://www.instagram.com/feedroraima" target="_blank" rel="noopener noreferrer" class="channel-card">
+              <div>
+                <span class="channel-card__label">ATUAÇÃO EDITORIAL</span>
+                <span class="channel-card__val">@feedroraima</span>
+              </div>
+              <span class="channel-card__action">CONHECER ↗</span>
+            </a>
+          </div>
+
+          <div class="contact-whatsapp-cta">
+            <a
+              href="https://wa.me/5595981226639"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="pill-btn pill-btn--primary contact-wa-btn"
+            >
+              Chama no WhatsApp →
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer Colossal -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div>
+          <a href="#inicio" class="brand-mark">
+            <svg class="brand-mark__aperture" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="9.5" />
+              <circle cx="12" cy="12" r="3" fill="currentColor" />
+            </svg>
+            <span>BRUNA ANDRADE<span style="color: var(--accent);">.</span></span>
+          </a>
+          <p class="footer-bio">
+            <span class="mobile-hide">Jornalista, apresentadora de TV e filmmaker mobile baseada em Boa Vista, Roraima. Reportagens, produção audiovisual e projetos no Feed Roraima.</span>
+            <span class="mobile-only">Jornalista e filmmaker mobile.</span>
+          </p>
+        </div>
+
+        <div>
+          <h3 class="footer-col__title">NAVEGAÇÃO</h3>
+          <ul class="footer-links">
+            <li><a href="#inicio">Início</a></li>
+            <li><a href="#sobre">Sobre Mim</a></li>
+            <li><a href="#reportagem">Reportagem &amp; TV</a></li>
+            <li><a href="#audiovisual">Audiovisual &amp; Edição</a></li>
+            <li><a href="#feed-roraima">Feed Roraima</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-col__title">CONTATO</h3>
+          <ul class="footer-links">
+            <li><a href="https://wa.me/5595981226639" target="_blank" rel="noopener noreferrer">WhatsApp</a></li>
+            <li><a href="mailto:brunaemframe@gmail.com">brunaemframe@gmail.com</a></li>
+            <li><a href="https://www.instagram.com/brunaemframe" target="_blank" rel="noopener noreferrer">@brunaemframe</a></li>
+            <li><a href="https://www.instagram.com/feedroraima" target="_blank" rel="noopener noreferrer">@feedroraima</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-wordmark" aria-hidden="true">
+        BRUNA ANDRADE<span>.</span>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 BRUNA ANDRADE · JORNALISMO &amp; FILMMAKING MOBILE</span>
+        <span>BOA VISTA · RORAIMA · BRASIL</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal Interativo de Preview de Vídeo / Projeto -->
+  <div id="media-modal" class="media-modal" data-open="false" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="media-modal__dialog">
+      <div class="media-modal__header">
+        <span id="modal-kicker" class="mono-kicker">PREVIEW</span>
+        <button id="modal-close" class="media-modal__close" type="button" aria-label="Fechar janela">
+          ✕
+        </button>
+      </div>
+      <div class="media-modal__body">
+        <div class="modal-player">
+          <div class="sample-screen__bars">
+            <span class="mono-kicker" style="font-size: 10px;">
+              <span class="rec-dot" aria-hidden="true"></span>
+              PREVIEW DE STUDIO
+            </span>
+            <span id="modal-meta" style="font-family: var(--font-mono); font-size: 10px; color: var(--text-secondary);"></span>
+          </div>
+          <div class="modal-player__wave" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <div class="sample-screen__bars">
+            <span>PRONTO PARA LINK MP4 / YOUTUBE</span>
+            <span>js/data.js</span>
+          </div>
+        </div>
+
+        <div class="modal-details">
+          <h3 id="modal-title">Título do Projeto</h3>
+          <p id="modal-desc"></p>
+          <div id="modal-highlights" class="modal-highlights"></div>
+          <a id="modal-cta" href="#contato" class="pill-btn pill-btn--primary">
+            Quero um projeto assim →
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bibliotecas de Movimento (Lenis + GSAP + ScrollTrigger) com fallback gracioso -->
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
+
+  <!-- Dados & Scripts do Portfólio -->
+  <script src="js/data.js" defer></script>
+  <script src="js/particles.js" defer></script>
+  <script src="js/animations.js" defer></script>
+</body>
+</html>
