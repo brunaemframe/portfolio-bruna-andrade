@@ -17,13 +17,31 @@
     return url ? encodeURI(url) : "";
   }
 
+  function posterFromVideo(url) {
+    if (!url) return "";
+    const match = url.match(/assets\/(.+)\.mp4$/i);
+    return match ? `assets/posters/${match[1]}.jpg` : "";
+  }
+
+  const IS_MOBILE_LIGHT =
+    window.matchMedia &&
+    window.matchMedia("(max-width: 768px), (hover: none), (pointer: coarse)").matches;
+
   function videoMarkup(className, url, eager) {
     const safe = safeMediaUrl(url);
+    const poster = safeMediaUrl(posterFromVideo(url));
     if (!safe) return "";
-    if (eager) {
-      return `<video class="${className} preview-video" src="${safe}" data-src="${safe}" muted loop playsinline preload="metadata" aria-hidden="true"></video>`;
+
+    // No mobile: usa poster leve (~20KB) para carregamento instantaneo e fluidez 60fps;
+    // o video completo abre imediatamente no player ao tocar.
+    if (IS_MOBILE_LIGHT) {
+      return `<img class="${className} preview-poster" src="${poster}" alt="" loading="${eager ? "eager" : "lazy"}" decoding="async" />`;
     }
-    return `<video class="${className} preview-video" data-src="${safe}" muted loop playsinline preload="none" aria-hidden="true"></video>`;
+
+    if (eager) {
+      return `<video class="${className} preview-video" src="${safe}" data-src="${safe}" poster="${poster}" muted loop playsinline webkit-playsinline preload="metadata" aria-hidden="true"></video>`;
+    }
+    return `<video class="${className} preview-video" data-src="${safe}" poster="${poster}" muted loop playsinline webkit-playsinline preload="none" aria-hidden="true"></video>`;
   }
 
   function renderHeroReels() {
@@ -551,7 +569,7 @@
       const tunnelReels = gsap.utils.toArray(".tunnel-reel");
 
       function hydrateVideo(v) {
-        if (!v) return;
+        if (!v || IS_MOBILE_LIGHT) return;
         if (!v.getAttribute("src") && v.dataset.src) {
           v.src = v.dataset.src;
           v.preload = "auto";
@@ -810,11 +828,19 @@
         if (ytEmbed) {
           modalPlayer.innerHTML = `<iframe src="${ytEmbed}" title="${payload.title || "Vídeo"}" style="width:100%;height:100%;border:0;border-radius:10px;" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
         } else {
+          const poster = safeMediaUrl(posterFromVideo(payload.videoUrl));
           modalPlayer.innerHTML = `
-            <video class="modal-player__fg" src="${safeMediaUrl(payload.videoUrl)}" controls autoplay playsinline webkit-playsinline preload="auto"></video>
+            <div class="modal-player__loader">CARREGANDO VÍDEO...</div>
+            <video class="modal-player__fg" src="${safeMediaUrl(payload.videoUrl)}" ${poster ? `poster="${poster}"` : ""} controls autoplay playsinline webkit-playsinline preload="auto"></video>
           `;
           const vidEl = modalPlayer.querySelector("video");
+          const loaderEl = modalPlayer.querySelector(".modal-player__loader");
           if (vidEl) {
+            const hideLoader = () => {
+              if (loaderEl) loaderEl.style.display = "none";
+            };
+            vidEl.addEventListener("playing", hideLoader, { once: true });
+            vidEl.addEventListener("canplay", hideLoader, { once: true });
             vidEl.play().catch(() => {});
             vidEl.addEventListener("loadedmetadata", () => {
               if (vidEl.videoWidth && vidEl.videoHeight) {
@@ -865,11 +891,12 @@
   }
 
   /* ------------------------------------------------------------------------
-     5B. CARREGAMENTO SOB DEMANDA E AUTO-PLAY FLUIDO DE VÍDEOS
+     5B. CARREGAMENTO SOB DEMANDA E AUTO-PLAY FLUIDO DE VÍDEOS (DESKTOP)
      ------------------------------------------------------------------------ */
   const previewVideos = document.querySelectorAll("video.preview-video");
 
   function activatePreviewVideo(vid) {
+    if (IS_MOBILE_LIGHT) return;
     if (!vid.getAttribute("src") && vid.dataset.src) {
       vid.src = vid.dataset.src;
       vid.preload = "auto";
@@ -886,63 +913,63 @@
     vid.play().catch(() => {});
   }
 
-  previewVideos.forEach((v) => {
-    const syncAspect = () => {
-      const sample = v.closest(".sample-screen");
-      if (sample && v.videoWidth && v.videoHeight) {
-        sample.classList.toggle("sample-screen--wide", v.videoWidth > v.videoHeight);
-      }
-    };
-    if (v.getAttribute("src") && v.readyState >= 1) {
-      syncAspect();
-    } else {
-      v.addEventListener("loadedmetadata", syncAspect, { once: true });
-    }
-    if (v.getAttribute("src") && v.readyState >= 2) {
-      v.classList.add("is-ready");
-    } else {
-      v.addEventListener("loadeddata", () => v.classList.add("is-ready"), { once: true });
-    }
-  });
-
-  if ("IntersectionObserver" in window && previewVideos.length) {
-    // Carrega um pouco antes de entrar na tela para fluidez imediata
-    const preloadObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          const vid = entry.target;
-          if (!vid.getAttribute("src") && vid.dataset.src) {
-            vid.src = vid.dataset.src;
-            vid.preload = "metadata";
-          }
-          preloadObserver.unobserve(vid);
-        });
-      },
-      { rootMargin: "420px 320px" }
-    );
-
-    // Só reproduz os vídeos efetivamente visíveis na viewport
-    const playObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          const vid = entry.target;
-          if (entry.isIntersecting) {
-            activatePreviewVideo(vid);
-          } else {
-            vid.pause();
-          }
-        });
-      },
-      { threshold: 0.02, rootMargin: "140px 260px" }
-    );
-
+  if (!IS_MOBILE_LIGHT) {
     previewVideos.forEach((v) => {
-      preloadObserver.observe(v);
-      playObserver.observe(v);
+      const syncAspect = () => {
+        const sample = v.closest(".sample-screen");
+        if (sample && v.videoWidth && v.videoHeight) {
+          sample.classList.toggle("sample-screen--wide", v.videoWidth > v.videoHeight);
+        }
+      };
+      if (v.getAttribute("src") && v.readyState >= 1) {
+        syncAspect();
+      } else {
+        v.addEventListener("loadedmetadata", syncAspect, { once: true });
+      }
+      if (v.getAttribute("src") && v.readyState >= 2) {
+        v.classList.add("is-ready");
+      } else {
+        v.addEventListener("loadeddata", () => v.classList.add("is-ready"), { once: true });
+      }
     });
-  } else {
-    previewVideos.forEach(activatePreviewVideo);
+
+    if ("IntersectionObserver" in window && previewVideos.length) {
+      const preloadObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const vid = entry.target;
+            if (!vid.getAttribute("src") && vid.dataset.src) {
+              vid.src = vid.dataset.src;
+              vid.preload = "metadata";
+            }
+            preloadObserver.unobserve(vid);
+          });
+        },
+        { rootMargin: "320px 200px" }
+      );
+
+      const playObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            const vid = entry.target;
+            if (entry.isIntersecting) {
+              activatePreviewVideo(vid);
+            } else {
+              vid.pause();
+            }
+          });
+        },
+        { threshold: 0.02, rootMargin: "100px 180px" }
+      );
+
+      previewVideos.forEach((v) => {
+        preloadObserver.observe(v);
+        playObserver.observe(v);
+      });
+    } else {
+      previewVideos.forEach(activatePreviewVideo);
+    }
   }
 
   document.addEventListener("click", function (e) {

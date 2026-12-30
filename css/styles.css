@@ -980,13 +980,26 @@ main {
   }
 }
 
-video.preview-video {
-  opacity: 0;
-  transition: opacity 280ms ease;
+video.preview-video,
+.preview-poster {
+  opacity: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
-video.preview-video.is-ready {
-  opacity: 1;
+.phone-screen .mobile-poster-img {
+  display: none;
+}
+
+@media (max-width: 768px), (hover: none), (pointer: coarse) {
+  .phone-screen .mobile-poster-img {
+    display: block;
+  }
+  .phone-screen .desktop-only-video {
+    display: none;
+  }
 }
 
 .reel-card__bg {
@@ -1829,7 +1842,8 @@ video.preview-video.is-ready {
   box-shadow: 0 32px 80px rgba(198, 85, 41, 0.25);
 }
 
-.tunnel-reel video {
+.tunnel-reel video,
+.tunnel-reel img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -2570,13 +2584,20 @@ video.preview-video.is-ready {
   box-shadow: 0 22px 48px rgba(0, 0, 0, 0.65);
 }
 
-.campaign-card video {
+.campaign-card video,
+.campaign-card img.campaign-card__video {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   pointer-events: none;
+}
+
+@media (max-width: 768px), (hover: none), (pointer: coarse) {
+  .grain-overlay {
+    animation: none;
+  }
 }
 
 .campaign-card__scrim {
@@ -3110,6 +3131,22 @@ video.preview-video.is-ready {
   height: 100%;
   object-fit: cover;
   display: block;
+  background: #070707;
+}
+
+.modal-player__loader {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--text-primary);
+  background: rgba(7, 7, 7, 0.35);
 }
 
 .modal-player__wave {
