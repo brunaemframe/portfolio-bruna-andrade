@@ -811,10 +811,11 @@
           modalPlayer.innerHTML = `<iframe src="${ytEmbed}" title="${payload.title || "Vídeo"}" style="width:100%;height:100%;border:0;border-radius:10px;" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
         } else {
           modalPlayer.innerHTML = `
-            <video class="modal-player__fg" src="${safeMediaUrl(payload.videoUrl)}" controls autoplay playsinline></video>
+            <video class="modal-player__fg" src="${safeMediaUrl(payload.videoUrl)}" controls autoplay playsinline webkit-playsinline preload="auto"></video>
           `;
           const vidEl = modalPlayer.querySelector("video");
           if (vidEl) {
+            vidEl.play().catch(() => {});
             vidEl.addEventListener("loadedmetadata", () => {
               if (vidEl.videoWidth && vidEl.videoHeight) {
                 modalPlayer.classList.toggle("modal-player--wide", vidEl.videoWidth > vidEl.videoHeight);

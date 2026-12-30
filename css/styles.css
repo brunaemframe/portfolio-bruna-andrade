@@ -919,30 +919,40 @@ main {
   align-items: center;
   width: max-content;
   will-change: transform;
-  animation: reelsHorizontalMarquee 76s linear infinite;
+  transform: translate3d(0, 0, 0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  animation: reelsHorizontalMarquee 72s linear infinite;
 }
 
-.reels-fan-wrap:hover .reels-fan {
-  animation-play-state: paused;
+@media (hover: hover) and (pointer: fine) {
+  .reels-fan-wrap:hover .reels-fan {
+    animation-play-state: paused;
+  }
 }
 
 .reels-fan__group {
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
+  flex-shrink: 0;
   gap: clamp(12px, 1.4vw, 20px);
   padding-right: clamp(12px, 1.4vw, 20px);
 }
 
 @keyframes reelsHorizontalMarquee {
-  0% { transform: translateX(-50%); }
-  100% { transform: translateX(0%); }
+  0% { transform: translate3d(-50%, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
 }
 
 .reel-card {
   position: relative;
-  flex: 0 0 clamp(165px, 15.5vw, 236px);
-  aspect-ratio: 9 / 16;
+  flex: 0 0 auto;
+  width: clamp(165px, 15.5vw, 236px);
+  min-width: clamp(165px, 15.5vw, 236px);
+  height: calc(clamp(165px, 15.5vw, 236px) * 16 / 9);
+  -webkit-appearance: none;
+  appearance: none;
   border-radius: 12px;
   overflow: hidden;
   border: 1px solid rgba(240, 234, 220, 0.14);
@@ -961,11 +971,13 @@ main {
   transform: rotate(1.2deg);
 }
 
-.reel-card:hover {
-  transform: translateY(-10px) rotate(0deg) scale(1.04) !important;
-  border-color: var(--accent);
-  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.78);
-  z-index: 10;
+@media (hover: hover) and (pointer: fine) {
+  .reel-card:hover {
+    transform: translateY(-10px) rotate(0deg) scale(1.04) !important;
+    border-color: var(--accent);
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.78);
+    z-index: 10;
+  }
 }
 
 video.preview-video {
@@ -1036,8 +1048,29 @@ video.preview-video.is-ready {
 }
 
 @media (max-width: 720px) {
+  .reels-fan {
+    animation-duration: 46s;
+  }
+
+  .reels-fan__group {
+    gap: 14px;
+    padding-right: 14px;
+  }
+
   .reel-card {
-    flex: 0 0 158px;
+    width: 156px;
+    min-width: 156px;
+    height: 277px;
+  }
+
+  .reel-card:nth-child(odd),
+  .reel-card:nth-child(even) {
+    transform: none;
+  }
+
+  .reel-card__hover-pill {
+    opacity: 1;
+    transform: scale(1);
   }
 }
 
