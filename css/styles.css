@@ -989,19 +989,6 @@ video.preview-video,
   display: block;
 }
 
-.phone-screen .mobile-poster-img {
-  display: none;
-}
-
-@media (max-width: 768px), (hover: none), (pointer: coarse) {
-  .phone-screen .mobile-poster-img {
-    display: block;
-  }
-  .phone-screen .desktop-only-video {
-    display: none;
-  }
-}
-
 .reel-card__bg {
   position: absolute;
   inset: 0;
@@ -2592,12 +2579,6 @@ video.preview-video,
   height: 100%;
   object-fit: cover;
   pointer-events: none;
-}
-
-@media (max-width: 768px), (hover: none), (pointer: coarse) {
-  .grain-overlay {
-    animation: none;
-  }
 }
 
 .campaign-card__scrim {

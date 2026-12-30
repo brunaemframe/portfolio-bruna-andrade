@@ -23,25 +23,21 @@
     return match ? `assets/posters/${match[1]}.jpg` : "";
   }
 
-  const IS_MOBILE_LIGHT =
-    window.matchMedia &&
-    window.matchMedia("(max-width: 768px), (hover: none), (pointer: coarse)").matches;
+  function previewFromVideo(url) {
+    if (!url) return "";
+    const match = url.match(/assets\/(.+\.mp4)$/i);
+    return match ? `assets/previews/${match[1]}` : url;
+  }
 
   function videoMarkup(className, url, eager) {
-    const safe = safeMediaUrl(url);
+    const preview = safeMediaUrl(previewFromVideo(url));
     const poster = safeMediaUrl(posterFromVideo(url));
-    if (!safe) return "";
-
-    // No mobile: usa poster leve (~20KB) para carregamento instantaneo e fluidez 60fps;
-    // o video completo abre imediatamente no player ao tocar.
-    if (IS_MOBILE_LIGHT) {
-      return `<img class="${className} preview-poster" src="${poster}" alt="" loading="${eager ? "eager" : "lazy"}" decoding="async" />`;
-    }
+    if (!preview) return "";
 
     if (eager) {
-      return `<video class="${className} preview-video" src="${safe}" data-src="${safe}" poster="${poster}" muted loop playsinline webkit-playsinline preload="metadata" aria-hidden="true"></video>`;
+      return `<video class="${className} preview-video" src="${preview}" data-src="${preview}" poster="${poster}" muted loop autoplay playsinline webkit-playsinline preload="auto" aria-hidden="true"></video>`;
     }
-    return `<video class="${className} preview-video" data-src="${safe}" poster="${poster}" muted loop playsinline webkit-playsinline preload="none" aria-hidden="true"></video>`;
+    return `<video class="${className} preview-video" data-src="${preview}" poster="${poster}" muted loop playsinline webkit-playsinline preload="none" aria-hidden="true"></video>`;
   }
 
   function renderHeroReels() {
@@ -569,7 +565,8 @@
       const tunnelReels = gsap.utils.toArray(".tunnel-reel");
 
       function hydrateVideo(v) {
-        if (!v || IS_MOBILE_LIGHT) return;
+        if (!v) return;
+        v.muted = true;
         if (!v.getAttribute("src") && v.dataset.src) {
           v.src = v.dataset.src;
           v.preload = "auto";
@@ -891,85 +888,70 @@
   }
 
   /* ------------------------------------------------------------------------
-     5B. CARREGAMENTO SOB DEMANDA E AUTO-PLAY FLUIDO DE VÍDEOS (DESKTOP)
+     5B. CARREGAMENTO SOB DEMANDA E AUTO-PLAY FLUIDO EM TODOS OS VÍDEOS (~220KB)
      ------------------------------------------------------------------------ */
   const previewVideos = document.querySelectorAll("video.preview-video");
 
   function activatePreviewVideo(vid) {
-    if (IS_MOBILE_LIGHT) return;
+    vid.muted = true;
     if (!vid.getAttribute("src") && vid.dataset.src) {
       vid.src = vid.dataset.src;
       vid.preload = "auto";
     }
-    if (vid.readyState >= 2) {
-      vid.classList.add("is-ready");
-    } else {
-      vid.addEventListener(
-        "loadeddata",
-        () => vid.classList.add("is-ready"),
-        { once: true }
-      );
-    }
     vid.play().catch(() => {});
   }
 
-  if (!IS_MOBILE_LIGHT) {
-    previewVideos.forEach((v) => {
-      const syncAspect = () => {
-        const sample = v.closest(".sample-screen");
-        if (sample && v.videoWidth && v.videoHeight) {
-          sample.classList.toggle("sample-screen--wide", v.videoWidth > v.videoHeight);
-        }
-      };
-      if (v.getAttribute("src") && v.readyState >= 1) {
-        syncAspect();
-      } else {
-        v.addEventListener("loadedmetadata", syncAspect, { once: true });
+  previewVideos.forEach((v) => {
+    v.muted = true;
+    const syncAspect = () => {
+      const sample = v.closest(".sample-screen");
+      if (sample && v.videoWidth && v.videoHeight) {
+        sample.classList.toggle("sample-screen--wide", v.videoWidth > v.videoHeight);
       }
-      if (v.getAttribute("src") && v.readyState >= 2) {
-        v.classList.add("is-ready");
-      } else {
-        v.addEventListener("loadeddata", () => v.classList.add("is-ready"), { once: true });
-      }
-    });
-
-    if ("IntersectionObserver" in window && previewVideos.length) {
-      const preloadObserver = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
-            const vid = entry.target;
-            if (!vid.getAttribute("src") && vid.dataset.src) {
-              vid.src = vid.dataset.src;
-              vid.preload = "metadata";
-            }
-            preloadObserver.unobserve(vid);
-          });
-        },
-        { rootMargin: "320px 200px" }
-      );
-
-      const playObserver = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            const vid = entry.target;
-            if (entry.isIntersecting) {
-              activatePreviewVideo(vid);
-            } else {
-              vid.pause();
-            }
-          });
-        },
-        { threshold: 0.02, rootMargin: "100px 180px" }
-      );
-
-      previewVideos.forEach((v) => {
-        preloadObserver.observe(v);
-        playObserver.observe(v);
-      });
+    };
+    if (v.getAttribute("src") && v.readyState >= 1) {
+      syncAspect();
     } else {
-      previewVideos.forEach(activatePreviewVideo);
+      v.addEventListener("loadedmetadata", syncAspect, { once: true });
     }
+  });
+
+  if ("IntersectionObserver" in window && previewVideos.length) {
+    const preloadObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const vid = entry.target;
+          if (!vid.getAttribute("src") && vid.dataset.src) {
+            vid.src = vid.dataset.src;
+            vid.preload = "auto";
+          }
+          preloadObserver.unobserve(vid);
+        });
+      },
+      { rootMargin: "260px 220px" }
+    );
+
+    const playObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const vid = entry.target;
+          if (entry.isIntersecting) {
+            activatePreviewVideo(vid);
+          } else {
+            vid.pause();
+          }
+        });
+      },
+      { threshold: 0.02, rootMargin: "80px 160px" }
+    );
+
+    previewVideos.forEach((v) => {
+      preloadObserver.observe(v);
+      playObserver.observe(v);
+    });
+  } else {
+    previewVideos.forEach(activatePreviewVideo);
   }
 
   document.addEventListener("click", function (e) {
