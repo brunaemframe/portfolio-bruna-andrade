@@ -819,10 +819,66 @@
     return match ? `https://www.youtube.com/embed/${match[1]}?autoplay=1&rel=0` : null;
   }
 
+  const EXPAND_ICON = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`;
+  const COMPRESS_ICON = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`;
+
+  function wireFullscreenButton(btn, vidEl) {
+    if (!btn || !modalPlayer) return;
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+
+      if (modalPlayer.classList.contains("is-fullscreen")) {
+        modalPlayer.classList.remove("is-fullscreen");
+        btn.innerHTML = EXPAND_ICON;
+        btn.setAttribute("aria-label", "Aumentar vídeo para tela cheia");
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+        return;
+      }
+
+      if (vidEl && typeof vidEl.webkitEnterFullscreen === "function" && vidEl.webkitSupportsFullscreen) {
+        try {
+          vidEl.webkitEnterFullscreen();
+          return;
+        } catch {}
+      }
+
+      if (modalPlayer.requestFullscreen) {
+        modalPlayer.requestFullscreen().then(() => {
+          modalPlayer.classList.add("is-fullscreen");
+          btn.innerHTML = COMPRESS_ICON;
+          btn.setAttribute("aria-label", "Sair da tela cheia");
+        }).catch(() => {
+          modalPlayer.classList.add("is-fullscreen");
+          btn.innerHTML = COMPRESS_ICON;
+          btn.setAttribute("aria-label", "Sair da tela cheia");
+        });
+        return;
+      }
+
+      modalPlayer.classList.add("is-fullscreen");
+      btn.innerHTML = COMPRESS_ICON;
+      btn.setAttribute("aria-label", "Sair da tela cheia");
+    });
+  }
+
+  document.addEventListener("fullscreenchange", () => {
+    if (!document.fullscreenElement && modalPlayer) {
+      modalPlayer.classList.remove("is-fullscreen");
+      const btn = modalPlayer.querySelector(".modal-player__fs");
+      if (btn) {
+        btn.innerHTML = EXPAND_ICON;
+        btn.setAttribute("aria-label", "Aumentar vídeo para tela cheia");
+      }
+    }
+  });
+
   function openMediaModal(payload) {
     if (!modal) return;
 
     if (modalPlayer) {
+      modalPlayer.classList.remove("is-fullscreen");
       modalPlayer.classList.toggle("modal-player--wide", payload.aspect === "16:9");
       modalPlayer.classList.toggle("modal-player--post", payload.aspect === "4:5");
       modalPlayer.classList.toggle("modal-player--tall", payload.aspect === "tall");
@@ -840,10 +896,13 @@
           const poster = safeMediaUrl(posterFromVideo(payload.videoUrl));
           modalPlayer.innerHTML = `
             <div class="modal-player__loader">CARREGANDO VÍDEO...</div>
+            <button type="button" class="modal-player__fs" aria-label="Aumentar vídeo para tela cheia">${EXPAND_ICON}</button>
             <video class="modal-player__fg" src="${safeMediaUrl(payload.videoUrl)}" ${poster ? `poster="${poster}"` : ""} controls autoplay playsinline webkit-playsinline preload="auto"></video>
           `;
           const vidEl = modalPlayer.querySelector("video");
           const loaderEl = modalPlayer.querySelector(".modal-player__loader");
+          const fsBtn = modalPlayer.querySelector(".modal-player__fs");
+          wireFullscreenButton(fsBtn, vidEl);
           if (vidEl) {
             const hideLoader = () => {
               if (loaderEl) loaderEl.style.display = "none";
@@ -877,8 +936,7 @@
       .join("");
 
     modal.dataset.open = "true";
-    const modalBody = modal.querySelector(".media-modal__body");
-    if (modalBody) modalBody.scrollTop = 0;
+    modal.scrollTop = 0;
     document.body.style.overflow = "hidden";
     if (activeLenis) activeLenis.stop();
     document.querySelectorAll("video.preview-video").forEach((v) => v.pause());
@@ -886,8 +944,11 @@
 
   function closeMediaModal() {
     if (!modal) return;
+    if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    }
     if (modalPlayer) {
-      modalPlayer.classList.remove("modal-player--has-video", "modal-player--wide", "modal-player--post", "modal-player--tall");
+      modalPlayer.classList.remove("is-fullscreen", "modal-player--has-video", "modal-player--wide", "modal-player--post", "modal-player--tall");
       modalPlayer.innerHTML = defaultModalPlayerHTML;
     }
     modal.dataset.open = "false";
