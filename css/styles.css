@@ -3063,13 +3063,14 @@ video.preview-video,
 
 .media-modal__body {
   padding: 24px;
-  display: grid;
-  grid-template-columns: 1fr;
+  display: flex;
+  flex-direction: column;
   gap: 24px;
 }
 
 @media (min-width: 760px) {
   .media-modal__body {
+    display: grid;
     grid-template-columns: auto 1fr;
     align-items: center;
     gap: 32px;
@@ -3079,7 +3080,6 @@ video.preview-video,
 .modal-player {
   aspect-ratio: 9 / 16;
   width: min(100%, 310px);
-  max-height: 72vh;
   margin: 0 auto;
   border-radius: var(--radius-lg);
   background: radial-gradient(circle at 30% 25%, #2f1f16 0%, #0d0c0b 100%);
@@ -3090,6 +3090,13 @@ video.preview-video,
   justify-content: space-between;
   position: relative;
   overflow: hidden;
+  flex-shrink: 0;
+}
+
+@media (min-width: 760px) {
+  .modal-player {
+    max-height: 72vh;
+  }
 }
 
 .modal-player--wide {
